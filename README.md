@@ -1,75 +1,71 @@
-# React + TypeScript + Vite
+# React Admin Actions Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación web desarrollada en **React + TypeScript** que implementa un flujo completo de autenticación y un dashboard administrativo para la gestión de acciones, consumiendo APIs externas.
+El objetivo del proyecto es demostrar buenas prácticas de frontend moderno, manejo de estado, consumo de APIs, control de autenticación y manejo de estados de UI.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 🚀 Funcionalidades principales
 
-## React Compiler
+### 🔐 Autenticación
+- Login con validaciones básicas (email válido y campos obligatorios).
+- Consumo del endpoint de autenticación.
+- Almacenamiento del token en cookies.
+- Protección de rutas privadas.
+- Cierre de sesión limpiando token y estado.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+### 📊 Dashboard
+- Listado paginado de acciones administrativas.
+- Estados de UI: loading, empty state y error.
+- Envío del token en cada request.
+- Formateo de fechas y manejo de textos largos.
+- Paginación mostrando rangos (ej: 1–10 de 40).
 
-Note: This will impact Vite dev & build performances.
+### ➕ Crear acción
+- Modal controlado mediante Redux para apertura/cierre.
+- Formulario con validaciones básicas.
+- Feedback visual de éxito y error.
+- Creación de nuevas acciones vía API.
+- Refresco del listado tras creación exitosa.
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### 💻 Justificación de decisiones técnicas
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- React + TypeScript: tipado estático, mayor seguridad y mejor experiencia de desarrollo.
+- React Router: manejo de navegación y rutas protegidas.
+- Redux Toolkit: manejo global de estado UI (modales) de forma predecible y escalable.
+- Context API: manejo de autenticación (usuario y sesión).
+- React Hook Form: formularios performantes y con validaciones simples.
+- Axios: consumo de APIs y manejo de headers.
+- Tailwind CSS: estilos rápidos, consistentes y reutilizables sin sobrecargar CSS.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### ⚠️ Ambigüedades y decisiones de implementación
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Payload del endpoint /admin-add
+El endpoint de creación (POST /api/v1/actions/admin-add) no documenta explícitamente su payload.
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Decisión tomada:
+- El payload fue inferido a partir de la respuesta del endpoint de listado (GET /actions).
+- Se asumieron los campos name, description e icon.
+- Durante las pruebas se identificó que:
+    - El endpoint no acepta application/json.
+    - Requiere multipart/form-data, incluso cuando no se adjuntan archivos.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Implementación:
+- El frontend envía siempre los datos usando FormData.
+- Si se adjunta un archivo (icon), se incluye en el mismo formulario.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+### 🧪 Calidad y validaciones
+
+El proyecto incluye un archivo QA_CHECKLIST.md donde se documentan los escenarios funcionales probados manualmente, cubriendo:
+
+- Autenticación
+- Dashboard
+- Creación de acciones
+- Seguridad básica
+
+### ▶️ Ejecución del proyecto
+
+npm install
+npm run dev
